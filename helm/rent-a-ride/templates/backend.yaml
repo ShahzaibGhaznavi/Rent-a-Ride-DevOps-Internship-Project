@@ -54,7 +54,9 @@ spec:
               port: {{ .Values.backend.port }}
             periodSeconds: 20
           readinessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: {{ .Values.backend.port }}
+            initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
