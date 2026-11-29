@@ -733,4 +733,4 @@ helm upgrade --install rent-a-ride helm/rent-a-ride --namespace rent-a-ride --cr
 ```
 ### DevOps CI/CD Automation
 
-Automated build and deployment pipeline using Jenkins, Docker Hub, ArgoCD Image Updater, and Kubernetes.
+Automated build and deployment pipeline using Jenkins, Docker Hub, ArgoCD Image Updater, and Kubernetess.
