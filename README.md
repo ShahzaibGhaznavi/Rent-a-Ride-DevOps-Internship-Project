@@ -731,3 +731,6 @@ See [Task 13 Helm Deployment Documentation](docs/task-13-helm.md) for installati
 helm lint helm/rent-a-ride
 helm upgrade --install rent-a-ride helm/rent-a-ride --namespace rent-a-ride --create-namespace
 ```
+### DevOps CI/CD Automation
+
+Automated build and deployment pipeline using Jenkins, Docker Hub, ArgoCD Image Updater, and Kubernetes.
