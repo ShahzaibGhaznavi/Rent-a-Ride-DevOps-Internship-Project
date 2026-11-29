@@ -14,5 +14,5 @@ nodes:
         hostPort: 443
         protocol: TCP
       - containerPort: 30080
-        hostPort: 8080
+        hostPort: 30081
         protocol: TCP
