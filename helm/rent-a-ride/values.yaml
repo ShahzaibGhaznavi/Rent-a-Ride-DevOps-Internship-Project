@@ -17,8 +17,8 @@ mongodb:
 backend:
   replicaCount: 1
   image:
-    repository: 332730082659.dkr.ecr.ap-south-1.amazonaws.com/rent-a-ride-backend
-    tag: task14-1
+    repository: shahzaibazeem/rent-a-ride-backend
+    tag: task7-6
     pullPolicy: IfNotPresent
   port: 3000
   existingSecret: backend-secrets
@@ -38,7 +38,7 @@ backend:
 frontend:
   replicaCount: 1
   image:
-    repository: 332730082659.dkr.ecr.ap-south-1.amazonaws.com/rent-a-ride-frontend
+    repository: shahzaibazeem/rent-a-ride-frontend
     tag: task7-6
     pullPolicy: IfNotPresent
   containerPort: 8080
