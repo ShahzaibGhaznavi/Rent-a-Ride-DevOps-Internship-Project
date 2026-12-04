@@ -36,3 +36,18 @@ import-masterdata.js
 # Local seed generator (requires excluded database backups)
 scripts/generate-mongo-seed.cjs
 
+
+# Terraform local files and sensitive state
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+
+# SSH private keys and credentials
+*.pem
+id_rsa
+id_ed25519

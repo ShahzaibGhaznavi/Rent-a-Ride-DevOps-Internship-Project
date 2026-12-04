@@ -7,7 +7,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 AWS_REGION="ap-south-1"
-AWS_ACCOUNT_ID="332730082659"
+AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
 CLUSTER_NAME="rent-a-ride"
 NAMESPACE="rent-a-ride"
 
@@ -15,7 +15,7 @@ FRONTEND_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/rent-a-rid
 BACKEND_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/rent-a-ride-backend:task9-1"
 
 echo "==> Checking required tools..."
-for tool in aws docker kubectl kind helm; do
+for tool in aws docker kubectl kind helm openssl; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "ERROR: $tool is not installed."
     exit 1
@@ -33,6 +33,7 @@ aws ecr get-login-password --region "$AWS_REGION" |
 echo "==> Pulling application images..."
 docker pull "$FRONTEND_IMAGE"
 docker pull "$BACKEND_IMAGE"
+docker pull mongo:8.0
 
 echo "==> Creating Kind cluster if it does not exist..."
 if ! kind get clusters | grep -qx "$CLUSTER_NAME"; then
@@ -47,6 +48,7 @@ fi
 echo "==> Loading images into Kind..."
 kind load docker-image "$FRONTEND_IMAGE" --name "$CLUSTER_NAME"
 kind load docker-image "$BACKEND_IMAGE" --name "$CLUSTER_NAME"
+kind load docker-image mongo:8.0 --name "$CLUSTER_NAME"
 
 echo "==> Creating namespace..."
 kubectl apply -f k8s/namespace.yaml
@@ -101,6 +103,7 @@ helm repo add traefik https://traefik.github.io/charts
 helm repo update
 
 helm upgrade --install traefik traefik/traefik \
+  --version 3.7.19 \
   --namespace traefik \
   --create-namespace \
   -f k8s/traefik-values.yaml \
@@ -123,4 +126,4 @@ kubectl get hpa -n "$NAMESPACE"
 kubectl get ingress -n "$NAMESPACE"
 
 echo
-echo "Application URL: http://$(curl -s https://checkip.amazonaws.com)"
+echo "Application access: use the manually configured ALB DNS name."

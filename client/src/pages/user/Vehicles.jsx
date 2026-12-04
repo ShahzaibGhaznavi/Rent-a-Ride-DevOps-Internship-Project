@@ -57,7 +57,7 @@ const Vehicles = () => {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const BASE_URL = import.meta.env.VITE_PRODUCTION_BACKEND_URL;
+  const BASE_URL = import.meta.env.VITE_PRODUCTION_BACKEND_URL || "";
 
   const refreshToken = localStorage.getItem("refreshToken");
   const accessToken = localStorage.getItem("accessToken");

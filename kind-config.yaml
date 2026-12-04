@@ -1,6 +1,7 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: rent-a-ride
+
 nodes:
   - role: control-plane
     image: kindest/node:v1.34.0
@@ -12,7 +13,4 @@ nodes:
         protocol: TCP
       - containerPort: 443
         hostPort: 443
-        protocol: TCP
-      - containerPort: 30080
-        hostPort: 30081
         protocol: TCP
