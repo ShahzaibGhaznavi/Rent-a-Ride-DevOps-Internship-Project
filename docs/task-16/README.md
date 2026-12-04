@@ -307,3 +307,31 @@ NAT Gateways, Elastic IPs and load balancers can incur charges while provisioned
 - The private EC2 requires ECR read-only IAM permissions to pull private application images.
 - The deployment automation uses the configured ECR image tags and the `feature/shahzaib-azeem` branch.
 - Review Terraform plans before applying infrastructure changes.
+
+
+## 12. Actual Deployment Summary
+
+- AWS Region: ap-south-1 (Mumbai)
+- VPC: vpc-03369b70d8b0c99fc
+- Bastion EC2: i-0baedff6e48387684
+- Private EC2: i-02560476f1bb005b2
+- Kubernetes cluster: rent-a-ride
+- Namespace: rent-a-ride
+- Ingress Controller: Traefik
+- Application Load Balancer: rent-a-ride-task16-alb
+- Target Group: rent-a-ride-task16-tg
+- ALB State: Active
+
+### Application URL
+
+http://rent-a-ride-task16-alb-351789610.ap-south-1.elb.amazonaws.com
+
+### Backend Health Check
+
+Endpoint:
+
+/health
+
+Expected successful response:
+
+{"status":"healthy","database":"connected"}
