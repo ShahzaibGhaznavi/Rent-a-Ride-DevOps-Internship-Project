@@ -2,7 +2,7 @@ data "terraform_remote_state" "network" {
   backend = "local"
 
   config = {
-    path = "../networking/terraform.tfstate"
+    path = terraform.workspace == "default" ? "../networking/terraform.tfstate" : "../networking/terraform.tfstate.d/${terraform.workspace}/terraform.tfstate"
   }
 }
 
@@ -215,3 +215,61 @@ resource "aws_instance" "private" {
     Name = "${var.project_name}-private-ec2"
   }
 }
+
+# Application Load Balancer
+resource "aws_lb" "app" {
+  name               = "${var.project_name}-alb"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.alb.id]
+  subnets            = data.terraform_remote_state.network.outputs.public_subnet_ids
+
+  enable_deletion_protection = false
+
+  tags = {
+    Name = "${var.project_name}-alb"
+  }
+}
+
+# ALB Target Group
+resource "aws_lb_target_group" "app" {
+  name        = "${var.project_name}-tg"
+  port        = 80
+  protocol    = "HTTP"
+  target_type = "instance"
+  vpc_id      = data.terraform_remote_state.network.outputs.vpc_id
+
+  health_check {
+    enabled             = true
+    protocol            = "HTTP"
+    path                = "/"
+    matcher             = "200-399"
+    interval            = 30
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+
+  tags = {
+    Name = "${var.project_name}-tg"
+  }
+}
+
+# Register Private EC2 with Target Group
+resource "aws_lb_target_group_attachment" "app" {
+  target_group_arn = aws_lb_target_group.app.arn
+  target_id        = aws_instance.private.id
+  port             = 80
+}
+
+# ALB HTTP Listener
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.app.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
