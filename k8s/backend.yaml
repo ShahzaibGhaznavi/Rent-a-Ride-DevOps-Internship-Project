@@ -2,15 +2,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: backend-config
-  namespace: rent-a-ride
 data:
-  mongo_uri: mongodb://mongodb:27017/rent_a_ride
+  mongo_uri: mongodb://mongodb.rent-a-ride.svc.cluster.local:27017/rent_a_ride
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: backend
-  namespace: rent-a-ride
 spec:
   selector:
     app: backend
@@ -23,7 +21,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
-  namespace: rent-a-ride
 spec:
   replicas: 1
   selector:
