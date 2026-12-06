@@ -664,11 +664,11 @@ docker compose ps
 The following HTTP checks were performed:
 
 ```bash
-curl -s -o /dev/null -w "Frontend HTTP: %{http_code}\n" http://localhost:3001/
+curl -s -o /dev/null -w "Frontend HTTP: %{http_code}n" http://localhost:3001/
 
-curl -s -o /dev/null -w "Backend API HTTP: %{http_code}\n" http://localhost:3000/api/user/listAllVehicles
+curl -s -o /dev/null -w "Backend API HTTP: %{http_code}n" http://localhost:3000/api/user/listAllVehicles
 
-curl -s -o /dev/null -w "Frontend Proxy API HTTP: %{http_code}\n" http://localhost:3001/api/user/listAllVehicles
+curl -s -o /dev/null -w "Frontend Proxy API HTTP: %{http_code}n" http://localhost:3001/api/user/listAllVehicles
 ```
 
 All three endpoints returned HTTP 200 during verification.
@@ -738,114 +738,13 @@ Automated build and deployment pipeline using Jenkins, Docker Hub, ArgoCD Image 
 
 ---
 
-# Task 17: Blue/Green Deployment and Rollback using Kubernetes and Terraform
 
-## Objective
+## Task 17: Blue/Green Deployment and Rollback
 
-Implemented Blue/Green deployment for Rent-a-Ride using Kubernetes, Kind, Terraform and AWS Application Load Balancer (ALB). The implementation demonstrates independent application environments, gradual traffic shifting, failure simulation and rollback.
+Implemented Blue/Green deployment using Kubernetes, Terraform, AWS ALB and Traefik.
 
-## AWS Infrastructure
+The implementation includes separate Blue and Green environments, weighted traffic shifting, failure simulation and rollback.
 
-Provisioned infrastructure in AWS `ap-south-1` using existing Terraform configurations.
+**Documentation:** [Task 17 Documentation](docs/task-17/README.md)
 
-- VPC: `10.20.0.0/16`
-- Two public and two private subnets
-- Internet Gateway and NAT Gateway
-- Bastion EC2 instance
-- Private EC2 instance hosting Kind
-- Application Load Balancer, Target Group and HTTP Listener
-- Security Groups for controlled network access
-
-Terraform configurations:
-- `terraform/task-16/networking/`
-- `terraform/task-16/compute/`
-
-Used the separate Terraform workspace `task-17` to isolate infrastructure state.
-
-## Kubernetes Architecture
-
-Created Kind cluster `rent-a-ride` on the private EC2 instance.
-
-| Namespace | Purpose |
-|---|---|
-| `blue` | Stable application environment |
-| `green` | New application environment |
-| `rent-a-ride` | Shared MongoDB |
-| `traefik` | Ingress and weighted routing |
-
-Both Blue and Green have separate frontend and backend deployments and services.
-
-## Application Images
-
-| Component | Image |
-|---|---|
-| Blue Backend | `rent-a-ride-backend:task9-1` |
-| Green Backend | `rent-a-ride-backend:task14-1` |
-| Frontend | `rent-a-ride-frontend:task7-3` |
-
-Both backend environments use the shared MongoDB service.
-
-## Traffic Switching
-
-AWS ALB forwards public HTTP traffic to the private EC2 instance, where Traefik manages routing inside Kubernetes.
-
-Configured Traefik weighted routing through `rent-a-ride-weighted`.
-
-| Deployment stage | Blue | Green |
-|---|---:|---:|
-| Initial | 100% | 0% |
-| Stage 1 | 75% | 25% |
-| Stage 2 | 50% | 50% |
-| Stage 3 | 0% | 100% |
-| Rollback | 100% | 0% |
-
-## Failure Simulation
-
-Simulated a faulty Green deployment using the unavailable image `task17-broken`.
-
-The new Green backend pod entered `ImagePullBackOff`, demonstrating a failed image deployment.
-
-Traffic was switched back to Blue:
-
-- Blue: 100%
-- Green: 0%
-
-The original Green backend image `task14-1` was restored, and its deployment rollout completed successfully.
-
-## Verification
-
-The following commands were used:
-
-```bash
-kubectl get nodes
-kubectl get pods -n blue
-kubectl get pods -n green
-kubectl get deployments -n blue
-kubectl get deployments -n green
-kubectl get services -n blue
-kubectl get services -n green
-kubectl get hpa -A
-kubectl get traefikservice rent-a-ride-weighted -n traefik -o yaml
-```
-
-Public application verification:
-
-```bash
-curl -I http://rent-a-ride-task17-alb-528918373.ap-south-1.elb.amazonaws.com/
-```
-
-## Final Results
-
-- AWS infrastructure provisioned using Terraform.
-- Kind cluster running on private EC2.
-- Blue and Green application environments deployed.
-- MongoDB and Traefik operational.
-- Weighted traffic shifting demonstrated.
-- Faulty Green deployment simulated.
-- Traffic successfully rolled back to stable Blue.
-- Green deployment restored to its original image.
-- Public ALB endpoint returned HTTP 200.
-
-## Conclusion
-
-Task 17 demonstrated Blue/Green deployment and rollback using Kubernetes and AWS infrastructure provisioned through Terraform. The implementation covered traffic management, failure handling and recovery while maintaining a stable application environment.
+**Reusable Commands:** [Task 17 Commands Runbook](docs/task-17/commands.md)
