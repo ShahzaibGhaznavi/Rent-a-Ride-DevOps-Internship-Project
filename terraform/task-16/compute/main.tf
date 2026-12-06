@@ -1,8 +1,9 @@
+
 data "terraform_remote_state" "network" {
   backend = "local"
 
   config = {
-    path = "../networking/terraform.tfstate"
+    path = terraform.workspace == "default" ? "../networking/terraform.tfstate" : "../networking/terraform.tfstate.d/${terraform.workspace}/terraform.tfstate"
   }
 }
 
@@ -52,7 +53,7 @@ resource "aws_security_group" "bastion" {
   }
 }
 
-# ALB Security Group (ALB itself will be created manually)
+# ALB Security Group
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-alb-sg"
   description = "HTTP access for Application Load Balancer"
@@ -161,6 +162,11 @@ resource "aws_instance" "private" {
   key_name               = aws_key_pair.task16.key_name
   iam_instance_profile   = aws_iam_instance_profile.private_ec2.name
 
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
+
   depends_on = [
     aws_iam_role_policy_attachment.ecr_readonly
   ]
@@ -168,33 +174,35 @@ resource "aws_instance" "private" {
   user_data = <<-USERDATA
     #!/bin/bash
     set -euxo pipefail
-    exec > >(tee -a /var/log/task16-setup.log) 2>&1
+    exec > >(tee -a /var/log/task17-setup.log) 2>&1
 
     export DEBIAN_FRONTEND=noninteractive
     export AWS_DEFAULT_REGION=ap-south-1
 
+    # Install required packages
     apt-get update
     apt-get install -y docker.io curl git unzip openssl
 
+    # Configure Docker
     systemctl enable --now docker
     usermod -aG docker ubuntu
 
-    # AWS CLI v2
+    # Install AWS CLI v2
     curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
     unzip -q /tmp/awscliv2.zip -d /tmp
     /tmp/aws/install
 
-    # kubectl
+    # Install kubectl
     curl -fsSLo /usr/local/bin/kubectl \
       "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
     chmod +x /usr/local/bin/kubectl
 
-    # Kind
+    # Install Kind
     curl -fsSLo /usr/local/bin/kind \
       https://kind.sigs.k8s.io/dl/v0.30.0/kind-linux-amd64
     chmod +x /usr/local/bin/kind
 
-    # Helm
+    # Install Helm
     curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
     # Clone deployment repository
@@ -208,10 +216,67 @@ resource "aws_instance" "private" {
     runuser -u ubuntu -- bash -lc \
       'cd /home/ubuntu/Rent-a-Ride && export AWS_DEFAULT_REGION=ap-south-1 && bash scripts/deploy-kind.sh'
 
-    echo "Task 16 EC2 setup completed."
+    echo "Task 17 EC2 setup completed."
   USERDATA
 
   tags = {
     Name = "${var.project_name}-private-ec2"
+  }
+}
+
+# Application Load Balancer
+resource "aws_lb" "app" {
+  name               = "${var.project_name}-alb"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.alb.id]
+  subnets            = data.terraform_remote_state.network.outputs.public_subnet_ids
+
+  enable_deletion_protection = false
+
+  tags = {
+    Name = "${var.project_name}-alb"
+  }
+}
+
+# ALB Target Group
+resource "aws_lb_target_group" "app" {
+  name        = "${var.project_name}-tg"
+  port        = 80
+  protocol    = "HTTP"
+  target_type = "instance"
+  vpc_id      = data.terraform_remote_state.network.outputs.vpc_id
+
+  health_check {
+    enabled             = true
+    protocol            = "HTTP"
+    path                = "/"
+    matcher             = "200-399"
+    interval            = 30
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+
+  tags = {
+    Name = "${var.project_name}-tg"
+  }
+}
+
+# Register Private EC2 with Target Group
+resource "aws_lb_target_group_attachment" "app" {
+  target_group_arn = aws_lb_target_group.app.arn
+  target_id        = aws_instance.private.id
+  port             = 80
+}
+
+# ALB HTTP Listener
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.app.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
   }
 }

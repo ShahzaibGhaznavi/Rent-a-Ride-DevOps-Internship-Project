@@ -664,11 +664,11 @@ docker compose ps
 The following HTTP checks were performed:
 
 ```bash
-curl -s -o /dev/null -w "Frontend HTTP: %{http_code}\n" http://localhost:3001/
+curl -s -o /dev/null -w "Frontend HTTP: %{http_code}n" http://localhost:3001/
 
-curl -s -o /dev/null -w "Backend API HTTP: %{http_code}\n" http://localhost:3000/api/user/listAllVehicles
+curl -s -o /dev/null -w "Backend API HTTP: %{http_code}n" http://localhost:3000/api/user/listAllVehicles
 
-curl -s -o /dev/null -w "Frontend Proxy API HTTP: %{http_code}\n" http://localhost:3001/api/user/listAllVehicles
+curl -s -o /dev/null -w "Frontend Proxy API HTTP: %{http_code}n" http://localhost:3001/api/user/listAllVehicles
 ```
 
 All three endpoints returned HTTP 200 during verification.
@@ -734,3 +734,17 @@ helm upgrade --install rent-a-ride helm/rent-a-ride --namespace rent-a-ride --cr
 ### DevOps CI/CD Automation
 
 Automated build and deployment pipeline using Jenkins, Docker Hub, ArgoCD Image Updater, and Kubernetess.
+
+
+---
+
+
+## Task 17: Blue/Green Deployment and Rollback
+
+Implemented Blue/Green deployment using Kubernetes, Terraform, AWS ALB and Traefik.
+
+The implementation includes separate Blue and Green environments, weighted traffic shifting, failure simulation and rollback.
+
+**Documentation:** [Task 17 Documentation](docs/task-17/README.md)
+
+**Reusable Commands:** [Task 17 Commands Runbook](docs/task-17/commands.md)
