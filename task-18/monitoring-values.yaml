@@ -23,7 +23,7 @@ prometheus:
     evaluationInterval: 30s
     resources:
       requests:
-        cpu: 300m
+        cpu: 100m
         memory: 512Mi
       limits:
         cpu: 700m
@@ -55,3 +55,16 @@ prometheus-node-exporter:
     limits:
       cpu: 150m
       memory: 128Mi
+
+# Kind cluster: control-plane metrics endpoints are not exposed
+kubeControllerManager:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+kubeProxy:
+  enabled: false
