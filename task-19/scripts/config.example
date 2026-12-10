@@ -1,0 +1,13 @@
+
+# AWS Configuration (Non-sensitive values only)
+AWS_REGION="ap-south-1"
+AWS_PROFILE="default"
+
+# ECR Configuration
+BACKEND_REPOSITORY="rent-a-ride-backend"
+FRONTEND_REPOSITORY="rent-a-ride-frontend"
+
+# ECS Configuration
+ECS_CLUSTER="rent-a-ride-cluster"
+BACKEND_SERVICE="rent-a-ride-backend-service"
+FRONTEND_SERVICE="rent-a-ride-frontend-service"

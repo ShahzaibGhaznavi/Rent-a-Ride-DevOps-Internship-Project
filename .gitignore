@@ -51,3 +51,11 @@ crash.*.log
 *.pem
 id_rsa
 id_ed25519
+
+
+# Task 19 - Sensitive local configuration
+task-19/scripts/config
+*.pem
+.env
+.env.*
+!.env.example
