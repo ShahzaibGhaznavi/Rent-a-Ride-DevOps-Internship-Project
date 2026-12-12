@@ -58,4 +58,4 @@ task-19/scripts/config
 *.pem
 .env
 .env.*
-!.env.example
+!.env.exampledocs/task-19/scripts/config
