@@ -59,3 +59,8 @@ task-19/scripts/config
 .env
 .env.*
 !.env.exampledocs/task-19/scripts/config
+
+# Terraform temporary files
+**/.terraform/*
+
+*.tfplan
