@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: rent-a-ride
+data:
+  mongo_uri: mongodb://mongodb.rent-a-ride.svc.cluster.local:27017/rent_a_ride

@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluent-bit-config
+  namespace: rent-a-ride
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush                     5
+        Log_Level                 info
+        Parsers_File              /fluent-bit/etc/parsers.conf
+        storage.path              /var/fluent-bit/state
+        storage.sync              normal
+        storage.checksum          off
+        storage.backlog.mem_limit  5M
+
+    [INPUT]
+        Name              tail
+        Path              /var/log/containers/*.log
+        Exclude_Path      /var/log/containers/fluent-bit-*.log
+        Tag               kube.*
+        Parser            cri
+        DB                /var/fluent-bit/state/tail.db
+        Read_from_Head    On
+        Refresh_Interval  5
+        Rotate_Wait       30
+        Mem_Buf_Limit     10MB
+        Skip_Long_Lines   On
+
+    [FILTER]
+        Name                kubernetes
+        Match               kube.*
+        Kube_URL            https://kubernetes.default.svc:443
+        Kube_CA_File        /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        Kube_Token_File     /var/run/secrets/kubernetes.io/serviceaccount/token
+        Kube_Tag_Prefix     kube.var.log.containers.
+        Merge_Log           On
+        Keep_Log            Off
+
+    [FILTER]
+        Name    grep
+        Match   kube.*
+        Regex   $kubernetes['namespace_name'] ^rent-a-ride$
+
+    [OUTPUT]
+        Name                cloudwatch_logs
+        Match               kube.*
+        region              ap-south-1
+        log_group_name      /rent-a-ride/task18/application
+        log_stream_prefix   rent-a-ride-
+        auto_create_group   false
+        retry_limit         false

@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rent-a-ride-green
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ShahzaibGhaznavi/Rent-a-Ride-DevOps-Internship-Project.git
+    targetRevision: feature/shahzaib-azeem
+    path: helm/rent-a-ride
+    helm:
+      releaseName: rent-a-ride-green
+      valuesObject:
+        ingress:
+          host: green.rent-a-ride.local
+          annotations:
+            alb.ingress.kubernetes.io/group.name: rent-a-ride-bluegreen
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+            alb.ingress.kubernetes.io/group.order: "20"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: green
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

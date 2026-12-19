@@ -1,0 +1,30 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Kubernetes secrets
+*-secret.yaml
+*-secrets.yaml
+secret.yaml
+secrets.yaml
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AWS credentials
+.aws/
+credentials
+
+# Terraform local state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Local temporary files
+*.log
+*.tmp
+.DS_Store

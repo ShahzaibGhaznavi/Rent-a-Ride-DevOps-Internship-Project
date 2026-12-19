@@ -54,7 +54,7 @@ frontend:
 
 ingress:
   enabled: true
-  className: nginx
+  className: alb
   annotations: {}
   paths:
     - path: /api
