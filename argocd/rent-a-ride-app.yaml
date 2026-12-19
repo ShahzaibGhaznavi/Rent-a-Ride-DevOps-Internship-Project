@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: rent-a-ride
+  name: rent-a-ride-blue
   namespace: argocd
 spec:
   project: default
@@ -10,10 +10,19 @@ spec:
     targetRevision: feature/shahzaib-azeem
     path: helm/rent-a-ride
     helm:
-      releaseName: rent-a-ride
+      releaseName: rent-a-ride-blue
+      valuesObject:
+        ingress:
+          host: blue.rent-a-ride.local
+          annotations:
+            alb.ingress.kubernetes.io/group.name: rent-a-ride-bluegreen
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+            alb.ingress.kubernetes.io/group.order: "10"
   destination:
     server: https://kubernetes.default.svc
-    namespace: rent-a-ride
+    namespace: blue
   syncPolicy:
     automated:
       prune: true
